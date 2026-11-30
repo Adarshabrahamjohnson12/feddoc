@@ -1,3 +1,3 @@
-git clone --single-branch --branch windows-x64-offline https://github.com/Adarshabrahamjohnson12/feddoc.git feddoc-offline
-cd feddoc-offline
-"Start Claim Portal.cmd"
+set "PATH=%CD%\ocr;%PATH%"
+set "TESSDATA_PREFIX=%CD%\tessdata"
+python\python.exe -m streamlit run streamlit_ui\app.py
