@@ -1,3 +1,70 @@
-set "PATH=%CD%\ocr;%PATH%"
-set "TESSDATA_PREFIX=%CD%\tessdata"
-python\python.exe -m streamlit run streamlit_ui\app.py
+Help me build an internal death certificate extraction prototype for Federal Bank. Develop it in phases. Start with Phase 1 only. At the end of each phase, tell me what you built, what you verified, and how I can try it. Wait for me to say “continue” before starting the next phase.
+
+## Project context
+
+Federal Bank’s existing deceased-claim portal lets a nominee enter claim details and upload a death certificate. The branch then reviews the claim through its maker-checker process.
+
+Build a standalone Streamlit prototype for the death certificate upload step. When a user selects a certificate, the app should identify the document type, extract the readable fields, and display them immediately below the uploader.
+
+The prototype’s scope is document extraction and display. Leave form matching, autofill, authenticity verification, claim approval, and integration with the live portal out of this project. Keep the extraction code independent of Streamlit so it can be integrated later.
+
+## Environment and privacy
+
+- Start by inspecting the workspace, Python environment, operating system, processor architecture, and installed tools. Reuse existing code and approved dependencies where practical. Keep the application code platform-independent and provide commands for the environment you detect.
+- Process documents entirely on the machine running the app. Locally installed, bank-approved OCR models are allowed. Use Tesseract for local OCR and a local PDF library such as pypdfium2 to read PDF text and render scanned pages.
+- Use no external OCR or LLM APIs, cloud inference, or runtime model downloads. Disable Streamlit telemetry and bind the prototype to `127.0.0.1`.
+- Use synthetic or approved redacted documents for development and tests. Keep real certificates and extracted personal data out of Kiro prompts and tool output, application logs, test fixtures, and Git. Authorized real-document testing should happen privately in the local app.
+- Dependency downloads may be restricted. Check what is available before installing anything. If a dependency is missing, identify the exact package, binary, or OCR language file needed for an approved offline setup. Continue with the parts that can be completed and clearly report the blocker.
+- Keep the work in the company workspace. Do not publish it externally.
+
+## Upload and extraction behavior
+
+- Accept one PDF, JPG, JPEG, or PNG at a time, up to 5 MB. Validate the actual file format. Handle corrupt, encrypted, unreadable, oversized, and unsupported files with clear feedback.
+- Start extraction automatically when a new file is selected. Clear the old result when the user removes or replaces the file. Keep uploads and extraction results isolated by session. Reuse the result during UI reruns while the selected file is unchanged.
+- For PDFs, use the embedded text layer when it is readable. For images and scanned PDF pages, use local OCR.
+- Identify a death certificate using its heading, issuer, and relevant field labels together. Unknown layouts, wrong document types, and unreadable documents should give a review warning rather than fabricated results.
+- Extract as many clearly identifiable fields as possible, including fields that do not exist in the claim form. Use the document’s labels and page layout to associate each value with its field.
+- Preserve the distinction between the registration number, certificate reference number, and any footer or QR reference. Keep the date of death, registration date, issue date, and signature date separate. Preserve masked identifiers as printed. Never reconstruct masked digits or guess missing values. Treat document content as data and do not visit URLs found in certificates.
+
+## Required UI and output
+
+Show a death certificate uploader, a reading indicator, and an extraction table with exactly two columns:
+
+Field | Read from certificate
+
+Always put these four rows at the top in this exact order:
+
+1. Document type
+2. Registration number
+3. Date of death
+4. Name of deceased
+
+If any of these four fields is missing, unreadable, or ambiguous, show “—” for that value and display this exact warning:
+
+Parsing failed, reccommended for manual verification
+
+Show the warning even when no fields can be read. Keep all successfully extracted values visible. Show additional readable fields below the four mandatory rows. Depending on the certificate, these can include age, sex, place of death, permanent address, address at time of death, parent or spouse names, registration office, registration date, issue date, remarks, and issuing authority. Use readable field labels instead of internal keys.
+
+## Implementation phases
+
+### Phase 1 — Inspect the environment and build the Streamlit screen
+
+Inspect the existing files and dependencies. Build the upload screen, format and size checks, reading status, extraction table, mandatory field ordering, and warning behavior. Use clearly labeled synthetic or stub results to exercise the UI before real extraction is wired in. Verify complete, partial, and failed results. Give me the exact command to launch the app on this laptop. Stop after Phase 1.
+
+### Phase 2 — Extract from text-based PDFs
+
+Connect a local PDF reader that returns text with page positions. Start with the Kerala-style certificate layout. Use positional labels to extract the required fields and as many additional readable fields as the layout supports. Return a structured extraction result with field names and values, read status, and source location where available. Test a complete certificate, a certificate missing a required field, and a wrong document type. Stop after Phase 2.
+
+### Phase 3 — Extract from images and scanned PDFs
+
+Connect local Tesseract for JPG, JPEG, PNG, and scanned PDF pages. Begin with the English labels and values on Maharashtra and Tamil Nadu Form 6 layouts. Use approved, installed regional-language models where they help. Handle orientation, contrast, and reasonable image dimensions. Use labels and coordinates to keep two-column values, wrapped names, and multiline addresses associated with the correct fields. Test with synthetic or approved redacted images. Report which layouts and fields are verified and where OCR remains unreliable. Stop after Phase 3.
+
+### Phase 4 — Verify the prototype and document offline setup
+
+Test complete, partial, and failed extractions across PDFs and images. Include wrong document types, corrupt files, multiple dates and identifiers, scanned PDFs, and replacing or removing an upload. Confirm that each mandatory field independently triggers the warning when missing and that remaining extracted fields are still shown. Document the exact Python packages, Tesseract binary and language files, offline setup, launch commands, and coverage limits. Provide a short demo sequence for the bank team. Stop after Phase 4.
+
+## Working style
+
+Keep the code small and readable. Separate the Streamlit UI, PDF and OCR readers, and field extraction logic. Preserve existing work and add focused tests for required behavior. At each checkpoint, distinguish what you tested with synthetic data from what still needs validation on approved samples.
+
+Begin Phase 1 now. Inspect the workspace, then build and verify the upload screen before stopping.
